@@ -1,7 +1,7 @@
 {
   "name": "@wearables-ui-toolkit/icons",
   "private": true,
-  "version": "130.33.0",
+  "version": "131.50.0",
   "type": "module",
   "description": "SVG icon assets for UI Toolkit for Meta Ray-Ban Display",
   "license": "SEE LICENSE IN LICENSE",

@@ -1,7 +1,7 @@
 {
   "name": "@wearables-ui-toolkit/foundation",
   "private": true,
-  "version": "130.33.0",
+  "version": "131.50.0",
   "description": "React primitives for UI Toolkit for Meta Ray-Ban Display",
   "type": "module",
   "sideEffects": [
@@ -29,11 +29,243 @@
       "types": "./dist/material/layers/index.d.ts",
       "import": "./dist/material/layers/index.js"
     },
-    "./components/private/*": null,
     "./theme/corner-radius.generated": null,
-    "./*": {
-      "types": "./dist/*.d.ts",
-      "import": "./dist/*.js"
+    "./index": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./app/*": {
+      "types": "./dist/app/*.d.ts",
+      "import": "./dist/app/*.js"
+    },
+    "./base/*": {
+      "types": "./dist/base/*.d.ts",
+      "import": "./dist/base/*.js"
+    },
+    "./colors/*": {
+      "types": "./dist/colors/*.d.ts",
+      "import": "./dist/colors/*.js"
+    },
+    "./material/*": {
+      "types": "./dist/material/*.d.ts",
+      "import": "./dist/material/*.js"
+    },
+    "./motion/*": {
+      "types": "./dist/motion/*.d.ts",
+      "import": "./dist/motion/*.js"
+    },
+    "./navigation/*": {
+      "types": "./dist/navigation/*.d.ts",
+      "import": "./dist/navigation/*.js"
+    },
+    "./next/*": {
+      "types": "./dist/next/*.d.ts",
+      "import": "./dist/next/*.js"
+    },
+    "./portal/*": {
+      "types": "./dist/portal/*.d.ts",
+      "import": "./dist/portal/*.js"
+    },
+    "./react-router/*": {
+      "types": "./dist/react-router/*.d.ts",
+      "import": "./dist/react-router/*.js"
+    },
+    "./theme/*": {
+      "types": "./dist/theme/*.d.ts",
+      "import": "./dist/theme/*.js"
+    },
+    "./utils/*": {
+      "types": "./dist/utils/*.d.ts",
+      "import": "./dist/utils/*.js"
+    },
+    "./components/Card": {
+      "types": "./dist/components/Card.d.ts",
+      "import": "./dist/components/Card.js"
+    },
+    "./components/Card.module": {
+      "import": "./dist/components/Card.module.js"
+    },
+    "./components/Card.types": {
+      "types": "./dist/components/Card.types.d.ts",
+      "import": "./dist/components/Card.types.js"
+    },
+    "./components/CardStack": {
+      "types": "./dist/components/CardStack.d.ts",
+      "import": "./dist/components/CardStack.js"
+    },
+    "./components/CardStack.module": {
+      "import": "./dist/components/CardStack.module.js"
+    },
+    "./components/CardStack.types": {
+      "types": "./dist/components/CardStack.types.d.ts",
+      "import": "./dist/components/CardStack.types.js"
+    },
+    "./components/Carousel": {
+      "types": "./dist/components/Carousel.d.ts",
+      "import": "./dist/components/Carousel.js"
+    },
+    "./components/Carousel.module": {
+      "import": "./dist/components/Carousel.module.js"
+    },
+    "./components/Carousel.types": {
+      "types": "./dist/components/Carousel.types.d.ts",
+      "import": "./dist/components/Carousel.types.js"
+    },
+    "./components/CarouselPaginationPresentation": {
+      "types": "./dist/components/CarouselPaginationPresentation.d.ts",
+      "import": "./dist/components/CarouselPaginationPresentation.js"
+    },
+    "./components/Container": {
+      "types": "./dist/components/Container.d.ts",
+      "import": "./dist/components/Container.js"
+    },
+    "./components/Container.module": {
+      "import": "./dist/components/Container.module.js"
+    },
+    "./components/Container.types": {
+      "types": "./dist/components/Container.types.d.ts",
+      "import": "./dist/components/Container.types.js"
+    },
+    "./components/ContainerContent.types": {
+      "types": "./dist/components/ContainerContent.types.d.ts",
+      "import": "./dist/components/ContainerContent.types.js"
+    },
+    "./components/ContainerMaterialLayers.types": {
+      "types": "./dist/components/ContainerMaterialLayers.types.d.ts",
+      "import": "./dist/components/ContainerMaterialLayers.types.js"
+    },
+    "./components/ContentLayout": {
+      "types": "./dist/components/ContentLayout.d.ts",
+      "import": "./dist/components/ContentLayout.js"
+    },
+    "./components/IconImage": {
+      "types": "./dist/components/IconImage.d.ts",
+      "import": "./dist/components/IconImage.js"
+    },
+    "./components/IconImage.module": {
+      "import": "./dist/components/IconImage.module.js"
+    },
+    "./components/IconWithContainerMaterial": {
+      "types": "./dist/components/IconWithContainerMaterial.d.ts",
+      "import": "./dist/components/IconWithContainerMaterial.js"
+    },
+    "./components/IconWithContainerMaterial.module": {
+      "import": "./dist/components/IconWithContainerMaterial.module.js"
+    },
+    "./components/MediaWrapper": {
+      "types": "./dist/components/MediaWrapper.d.ts",
+      "import": "./dist/components/MediaWrapper.js"
+    },
+    "./components/MediaWrapper.module": {
+      "import": "./dist/components/MediaWrapper.module.js"
+    },
+    "./components/MediaWrapper.types": {
+      "types": "./dist/components/MediaWrapper.types.d.ts",
+      "import": "./dist/components/MediaWrapper.types.js"
+    },
+    "./components/Pager": {
+      "types": "./dist/components/Pager.d.ts",
+      "import": "./dist/components/Pager.js"
+    },
+    "./components/Pager.module": {
+      "import": "./dist/components/Pager.module.js"
+    },
+    "./components/Pager.types": {
+      "types": "./dist/components/Pager.types.d.ts",
+      "import": "./dist/components/Pager.types.js"
+    },
+    "./components/Panel": {
+      "types": "./dist/components/Panel.d.ts",
+      "import": "./dist/components/Panel.js"
+    },
+    "./components/Panel.types": {
+      "types": "./dist/components/Panel.types.d.ts",
+      "import": "./dist/components/Panel.types.js"
+    },
+    "./components/ScrollView": {
+      "types": "./dist/components/ScrollView.d.ts",
+      "import": "./dist/components/ScrollView.js"
+    },
+    "./components/ScrollView.module": {
+      "import": "./dist/components/ScrollView.module.js"
+    },
+    "./components/ScrollView.types": {
+      "types": "./dist/components/ScrollView.types.d.ts",
+      "import": "./dist/components/ScrollView.types.js"
+    },
+    "./components/Shimmer": {
+      "types": "./dist/components/Shimmer.d.ts",
+      "import": "./dist/components/Shimmer.js"
+    },
+    "./components/Shimmer.module": {
+      "import": "./dist/components/Shimmer.module.js"
+    },
+    "./components/Shimmer.types": {
+      "types": "./dist/components/Shimmer.types.d.ts",
+      "import": "./dist/components/Shimmer.types.js"
+    },
+    "./components/StaticContainer": {
+      "types": "./dist/components/StaticContainer.d.ts",
+      "import": "./dist/components/StaticContainer.js"
+    },
+    "./components/StaticContainer.types": {
+      "types": "./dist/components/StaticContainer.types.d.ts",
+      "import": "./dist/components/StaticContainer.types.js"
+    },
+    "./components/Surface": {
+      "types": "./dist/components/Surface.d.ts",
+      "import": "./dist/components/Surface.js"
+    },
+    "./components/Surface.module": {
+      "import": "./dist/components/Surface.module.js"
+    },
+    "./components/Surface.types": {
+      "types": "./dist/components/Surface.types.d.ts",
+      "import": "./dist/components/Surface.types.js"
+    },
+    "./components/TextSwitcher": {
+      "types": "./dist/components/TextSwitcher.d.ts",
+      "import": "./dist/components/TextSwitcher.js"
+    },
+    "./components/TextSwitcher.module": {
+      "import": "./dist/components/TextSwitcher.module.js"
+    },
+    "./components/TextSwitcher.types": {
+      "types": "./dist/components/TextSwitcher.types.d.ts",
+      "import": "./dist/components/TextSwitcher.types.js"
+    },
+    "./components/TextView": {
+      "types": "./dist/components/TextView.d.ts",
+      "import": "./dist/components/TextView.js"
+    },
+    "./components/TextView.module": {
+      "import": "./dist/components/TextView.module.js"
+    },
+    "./components/TextView.types": {
+      "types": "./dist/components/TextView.types.d.ts",
+      "import": "./dist/components/TextView.types.js"
+    },
+    "./components/VerticalList": {
+      "types": "./dist/components/VerticalList.d.ts",
+      "import": "./dist/components/VerticalList.js"
+    },
+    "./components/VerticalList.module": {
+      "import": "./dist/components/VerticalList.module.js"
+    },
+    "./components/VerticalList.types": {
+      "types": "./dist/components/VerticalList.types.d.ts",
+      "import": "./dist/components/VerticalList.types.js"
+    },
+    "./components/Vignette": {
+      "types": "./dist/components/Vignette.d.ts",
+      "import": "./dist/components/Vignette.js"
+    },
+    "./components/Vignette.module": {
+      "import": "./dist/components/Vignette.module.js"
+    },
+    "./components/Vignette.types": {
+      "types": "./dist/components/Vignette.types.d.ts",
+      "import": "./dist/components/Vignette.types.js"
     },
     "./package.json": "./package.json"
   },
@@ -51,7 +283,7 @@
     "prepack": "\"$npm_node_execpath\" ../../tools/npm-release/assert-validated-prepack.mjs && node scripts/generate-corner-radius-css.mjs --check && vite build && node scripts/verify-styles.mjs && tsc -p tsconfig.build.json && node scripts/verify-public-declarations.mjs"
   },
   "dependencies": {
-    "@wearables-ui-toolkit/androidx-shapes": "130.33.0"
+    "@wearables-ui-toolkit/androidx-shapes": "131.50.0"
   },
   "peerDependencies": {
     "react": "^19.2.7",

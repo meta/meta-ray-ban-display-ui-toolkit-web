@@ -144,7 +144,7 @@
       "name": "wearables-ui-toolkit-web",
       "description": "Discover and route to the complete UI Toolkit for Meta Ray-Ban Display skill library for building production Meta Ray-Ban Display React applications with `@wearables-ui-toolkit/mrbd`. Use first for any broad, ambiguous, multi-component, or unfamiliar toolkit task; for architecture decisions; or when an agent needs to locate the right component, material, navigation, accessibility, validation, or design-system skill.",
       "file_count": 7,
-      "sha256": "sha256:21a75dba152e1bbd02fdabb4e371b286a4d2151b903a1e4b2bd14bdb5502e0d3"
+      "sha256": "sha256:5c622bcbfa04dc9b6379418232feffd9c80341e681f47b806cdda17c87c78b84"
     }
   ],
   "targets": [

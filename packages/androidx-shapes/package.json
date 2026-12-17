@@ -1,9 +1,9 @@
 {
   "name": "@wearables-ui-toolkit/androidx-shapes",
   "private": true,
-  "version": "130.33.0",
+  "version": "131.50.0",
   "type": "module",
-  "description": "TypeScript port of the AndroidX graphics-shapes RoundedPolygon geometry (Apache-2.0).",
+  "description": "Rounded-polygon geometry utilities.",
   "license": "Apache-2.0",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
