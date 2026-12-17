@@ -40,9 +40,9 @@
     },
     {
       "name": "uit-lists-menus-web",
-      "description": "Build or review UI Toolkit for Meta Ray-Ban Display ListItem, VerticalList, ScrollView list layouts, SwipeToReveal rows, Divider, VerticalMenu, VerticalMenuButton, ContextMenu, and menu items. Use for navigation/settings rows, timestamps, avatars, status/accessories, row controls, list spacing/insets, boundary scrolling, reveal actions, anchored menus, dismissal, or focus restoration.",
+      "description": "Build or review UI Toolkit for Meta Ray-Ban Display ListItem, VerticalList, ScrollView list layouts, SwipeToReveal rows, Divider, VerticalMenu, VerticalMenuButton, ContextMenu, SingleSelectMenu, and menu items. Use for navigation/settings rows, timestamps, avatars, status/accessories, row controls, list spacing/insets, boundary scrolling, reveal actions, anchored menus, dismissal, or focus restoration.",
       "file_count": 3,
-      "sha256": "sha256:774c766a940c2831624c4ce90d13128f1a7c90fd247376eb07e1dac2efc573a1"
+      "sha256": "sha256:7dc987588e3a004402dce518c0879945ae47a8188c83701ea452e91d5b02880a"
     },
     {
       "name": "uit-material-controls-app-web",
@@ -144,7 +144,7 @@
       "name": "wearables-ui-toolkit-web",
       "description": "Discover and route to the complete UI Toolkit for Meta Ray-Ban Display skill library for building production Meta Ray-Ban Display React applications with `@wearables-ui-toolkit/mrbd`. Use first for any broad, ambiguous, multi-component, or unfamiliar toolkit task; for architecture decisions; or when an agent needs to locate the right component, material, navigation, accessibility, validation, or design-system skill.",
       "file_count": 7,
-      "sha256": "sha256:2367d254d6f09973ff4c82c060fa9ed4f2566981b0515bfd7517720d6a68ee6c"
+      "sha256": "sha256:21a75dba152e1bbd02fdabb4e371b286a4d2151b903a1e4b2bd14bdb5502e0d3"
     }
   ],
   "targets": [

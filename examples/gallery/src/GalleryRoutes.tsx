@@ -75,6 +75,7 @@ import { TooltipPage } from './pages/components/TooltipPage';
 import { VerticalListPage } from './pages/components/VerticalListPage';
 import { VerticalMenuPage } from './pages/components/VerticalMenuPage';
 import { VignettePage } from './pages/components/VignettePage';
+import { SingleSelectMenuPage } from './pages/components/SingleSelectMenuPage';
 import { WebAppIconPage } from './pages/components/WebAppIconPage';
 import { VolumeIndicatorPage } from './pages/components/VolumeIndicatorPage';
 import { ZoomIndicatorPage } from './pages/components/ZoomIndicatorPage';
@@ -123,6 +124,7 @@ export function GalleryRoutes() {
           <Route path="/lists/vertical-list" element={<VerticalListPage />} />
           <Route path="/lists/swipe-to-reveal" element={<SwipeToRevealPage />} />
           <Route path="/lists/vertical-menu" element={<VerticalMenuPage />} />
+          <Route path="/lists/single-select-menu" element={<SingleSelectMenuPage />} />
           <Route path="/navigation" element={<NavigationPage />} />
           <Route path="/navigation/header" element={<HeaderPage />} />
           <Route path="/navigation/sub-navigation" element={<SubNavigationPage />} />

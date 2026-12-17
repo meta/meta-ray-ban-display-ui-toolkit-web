@@ -9,14 +9,13 @@
 import { State } from '@wearables-ui-toolkit/foundation/base/Interactions';
 import { AnimationDurations } from '@wearables-ui-toolkit/foundation/motion/Animations';
 import {
-  BUTTON_DEFAULT_CONTENT_SCALE,
-  BUTTON_MINIMUM_WIDTH,
   LeadingAccessoryRenderMode,
   OPACITY_ANIMATION_COLLAPSE_DELAY,
   OPACITY_ANIMATION_DURATION,
   OPACITY_ANIMATION_EXPAND_DELAY,
   getButtonContentScale,
   getButtonIconLeadingMargin,
+  getButtonTargetWidth,
   getButtonTextOpacity,
 } from './ButtonLayout';
 import type { ButtonAnimationValues } from './ButtonLayout';
@@ -32,6 +31,9 @@ export interface ButtonAnimationValueParams {
 export interface ButtonInitialAnimationValueParams
   extends Omit<ButtonAnimationValueParams, 'state' | 'targetWidth'> {
   measuredContentWidth: number;
+  state?: State;
+  customWidth?: number | string;
+  enforceMaxWidth?: boolean;
 }
 
 export interface ButtonAnimationTimingParams {
@@ -52,31 +54,17 @@ export function getButtonInitialAnimationValues({
   renderMode,
   hasText,
   alwaysShowText,
+  state = State.DEFAULT,
+  customWidth,
+  enforceMaxWidth = false,
 }: ButtonInitialAnimationValueParams): ButtonAnimationValues {
-  const startsExpanded =
-    alwaysShowText || renderMode === LeadingAccessoryRenderMode.NONE;
-  const width = startsExpanded
-    ? Math.max(measuredContentWidth, BUTTON_MINIMUM_WIDTH)
-    : BUTTON_MINIMUM_WIDTH;
-
-  return {
-    width,
-    scale: startsExpanded
-      ? getButtonContentScale(State.DEFAULT, width)
-      : BUTTON_DEFAULT_CONTENT_SCALE,
-    iconLeadingMargin: getButtonIconLeadingMargin(
-      State.DEFAULT,
-      renderMode,
-      hasText,
-      alwaysShowText,
-    ),
-    textOpacity: getButtonTextOpacity(
-      State.DEFAULT,
-      renderMode,
-      hasText,
-      alwaysShowText,
-    ),
-  };
+  const width = getButtonTargetWidth({
+    state, customWidth, measuredContentWidth, renderMode,
+    hasText, alwaysShowText, enforceMaxWidth,
+  });
+  return getButtonAnimationTargetValues({
+    state, targetWidth: width, renderMode, hasText, alwaysShowText,
+  });
 }
 
 export function getButtonAnimationTargetValues({

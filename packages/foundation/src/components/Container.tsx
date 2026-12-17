@@ -176,6 +176,18 @@ const INITIAL_INTERACTION_STATE: InteractionReducerState = {
   animated: true,
 };
 
+function isVisuallyHidden(element: HTMLElement | null): boolean {
+  if (element == null || !element.isConnected) return true;
+  for (let current: HTMLElement | null = element; current != null; current = current.parentElement) {
+    const style = window.getComputedStyle(current);
+    // Focusable content can be transparent while it animates into view.
+    if (style.display === 'none' ||
+      (current.hasAttribute('inert') && Number.parseFloat(style.opacity) === 0)
+    ) return true;
+  }
+  return false;
+}
+
 function getInteractionScale(
   width: ContainerProps['width'],
   height: ContainerProps['height'],
@@ -579,7 +591,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
         !styleOwnsTransform &&
         !interactionValuesEqual(renderedValues.scale, toScale);
       const shouldAnimateAlpha =
-        !interactionValuesEqual(renderedValues.alpha, toAlpha);
+        style.opacity == null && !interactionValuesEqual(renderedValues.alpha, toAlpha);
 
       if (!shouldAnimateTransform && !shouldAnimateAlpha) {
         return null;
@@ -644,7 +656,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
           ].filter(Boolean).join(', ');
         },
       };
-    }, [customAlpha, customScaleX, customScaleY, style.transform]);
+    }, [customAlpha, customScaleX, customScaleY, style.opacity, style.transform]);
 
     useEffect(() => {
       return () => {
@@ -749,6 +761,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
       const shouldAnimateStateChange =
         !prefersReducedMotion &&
         !shouldSnapPageEntryTransition &&
+        !isVisuallyHidden(el ?? null) &&
         !isFastScrolling;
 
       // Calculate content scale using ACTUAL rendered size (not prop).
@@ -763,12 +776,12 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
       const newScale = contentScaleForStateFn
         ? contentScaleForStateFn(newInteraction.state, containerSize)
         : getContentScaleForState(newInteraction.state, platform, containerSize);
-      const newAlpha =
-        prevInteraction.isDisabled !== newInteraction.isDisabled
-          ? (newInteraction.isDisabled
-              ? CONTAINER_DISABLED_OPACITY
-              : CONTAINER_ENABLED_OPACITY)
-          : interactionAlphaRef.current;
+      const newAlpha = newInteraction.isDisabled
+        ? CONTAINER_DISABLED_OPACITY
+        : CONTAINER_ENABLED_OPACITY;
+      if (!shouldAnimateStateChange && el != null) {
+        el.style.opacity = String(style.opacity ?? newAlpha * customAlpha);
+      }
       const transition = {
         duration: transitionDuration,
         interpolator: transitionInterpolator,
@@ -890,9 +903,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
         },
         scale: newScale,
         animated: shouldAnimateStateChange,
-        alphaChange: prevInteraction.isDisabled !== newInteraction.isDisabled
-          ? { isDisabled: newInteraction.isDisabled }
-          : undefined,
+        alphaChange: { isDisabled: newInteraction.isDisabled },
       });
 
       if (synchronizedParticipants.length > 0) {
@@ -910,6 +921,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
       cancelSynchronizedStateTransition,
       contentScaleForStateFn,
       createRootInteractionParticipant,
+      customAlpha,
       height,
       interactionStateOverride,
       material,
@@ -917,6 +929,7 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
       onStateChange,
       platform,
       prefersReducedMotion,
+      style.opacity,
       style.transform,
       stateChangeAnimations,
       updateInternalMaterialTransition,
@@ -1074,6 +1087,8 @@ const ContainerImpl = forwardRef<HTMLElement, ContainerImplementationProps>(
         borderRadius: effectiveUseSmoothCorners
           ? undefined
           : shapeContext.shapeProvider.getCssBorderRadius?.() ?? '0px',
+        ['--uit-container-translation-x' as string]: `${combinedTranslationX}px`,
+        ['--uit-container-translation-y' as string]: `${combinedTranslationY}px`,
         translate: material.backgroundBlendsWithBackdrop() &&
           combinedTranslationX === 0 &&
           combinedTranslationY === 0

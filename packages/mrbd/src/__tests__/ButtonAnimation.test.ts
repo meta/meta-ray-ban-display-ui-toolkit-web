@@ -85,6 +85,25 @@ describe('ButtonAnimation', () => {
     ).toBe(240);
   });
 
+  it('initializes a controlled interaction state using the declared width and keeps it after measurement', () => {
+    const beforeMeasure = getButtonInitialAnimationValues({
+      state: State.FOCUSED, customWidth: 200,
+      measuredContentWidth: 0, renderMode: LeadingAccessoryRenderMode.ICON,
+      hasText: true, alwaysShowText: false,
+    });
+    expect(beforeMeasure).toMatchObject({ width: 200, scale: 1, textOpacity: 1 });
+    const afterMeasure = getButtonInitialAnimationValues({
+      state: State.FOCUSED, customWidth: 200,
+      measuredContentWidth: 240, renderMode: LeadingAccessoryRenderMode.ICON,
+      hasText: true, alwaysShowText: false,
+    });
+    expect(afterMeasure).toEqual(beforeMeasure);
+    expect(getButtonInitialAnimationValues({
+      state: State.PRESSED, customWidth: 200,
+      measuredContentWidth: 0, renderMode: LeadingAccessoryRenderMode.ICON,
+      hasText: false, alwaysShowText: false,
+    })).toMatchObject({ width: 200, scale: 192 / 200 });
+  });
   it('computes target values from visual state and target width', () => {
     const target = getButtonAnimationTargetValues({
       state: State.FOCUSED,

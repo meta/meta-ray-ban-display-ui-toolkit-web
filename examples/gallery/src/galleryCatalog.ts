@@ -54,6 +54,7 @@ export const GALLERY_DESTINATIONS: readonly GalleryDestination[] = [
   { title: 'VerticalList', category: 'Lists and menus', path: '/lists/vertical-list' },
   { title: 'SwipeToReveal', category: 'Lists and menus', path: '/lists/swipe-to-reveal' },
   { title: 'VerticalMenu', category: 'Lists and menus', path: '/lists/vertical-menu' },
+  { title: 'SingleSelectMenu', category: 'Lists and menus', path: '/lists/single-select-menu', aliases: ['single select'] },
   { title: 'Header', category: 'Navigation', path: '/navigation/header' },
   { title: 'SubNavigation', category: 'Navigation', path: '/navigation/sub-navigation' },
   { title: 'SubNavigationPager', category: 'Navigation', path: '/navigation/sub-navigation-pager' },

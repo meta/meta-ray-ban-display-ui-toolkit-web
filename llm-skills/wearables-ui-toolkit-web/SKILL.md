@@ -167,7 +167,7 @@ keeps the active instruction set small enough to follow precisely.
 | ContainerMaterial, layers, gradients, custom materials, partial focus/handoff | `../uit-materials-web/SKILL.md` |
 | Theme tokens, semantic color, typography, spacing, color ramps | `../uit-theming-color-web/SKILL.md` |
 | Button, ButtonRail, ButtonGroup, divider, quick reply, action hint | `../uit-actions-web/references/action-components.md` |
-| ListItem, VerticalList, SwipeToReveal, VerticalMenu, ContextMenu | `../uit-lists-menus-web/references/list-menu-components.md` |
+| ListItem, VerticalList, SwipeToReveal, VerticalMenu, ContextMenu, SingleSelectMenu | `../uit-lists-menus-web/references/list-menu-components.md` |
 | Switch, radio, slider, scrubber, IsolatedControl, tiles | `../uit-controls-web/references/control-components.md` |
 | InputTextView, text entry, built-in send action, field loading | `../uit-text-input-web/references/text-input-components.md` |
 | Text, icons, Avatar, badges, Tag, Chip, content headers | `../uit-content-identity-web/references/content-components.md` |

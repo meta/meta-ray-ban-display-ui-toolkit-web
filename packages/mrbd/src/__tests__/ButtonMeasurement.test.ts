@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT,
+  ICON_LEADING_MARGIN_WITH_TEXT,
   LeadingAccessoryRenderMode,
 } from '../mrbd/ui/private/ButtonLayout';
 import { measureButtonNaturalContentWidth } from '../mrbd/ui/private/ButtonMeasurement';
@@ -111,9 +111,11 @@ describe('measureButtonNaturalContentWidth', () => {
   });
 
   it.each([
-    LeadingAccessoryRenderMode.ICON,
-    LeadingAccessoryRenderMode.LOADER,
-  ])('measures margin-box width for %s mode and restores temporary styles', (renderMode) => {
+    { direction: 'ltr', renderMode: LeadingAccessoryRenderMode.ICON },
+    { direction: 'ltr', renderMode: LeadingAccessoryRenderMode.LOADER },
+    { direction: 'rtl', renderMode: LeadingAccessoryRenderMode.ICON },
+    { direction: 'rtl', renderMode: LeadingAccessoryRenderMode.LOADER },
+  ])('measures $renderMode with a label and tag in $direction', ({ direction, renderMode }) => {
     const outerContainer = document.createElement('div');
     const contentView = document.createElement('div');
     const icon = document.createElement('div');
@@ -127,16 +129,26 @@ describe('measureButtonNaturalContentWidth', () => {
     icon.className = classNames.iconContent;
     text.className = classNames.textContent;
     tag.className = classNames.trailingTag;
-    icon.style.marginLeft = `${ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT + 4}px`;
-    text.style.marginRight = '8px';
-    tag.style.marginRight = '6px';
+    icon.style.marginInlineStart = `${ICON_LEADING_MARGIN_WITH_TEXT + 4}px`;
+    text.style.marginInlineEnd = '8px';
+    tag.style.marginInlineEnd = '6px';
+    contentView.style.direction = direction;
     contentView.append(icon, text, tag);
     outerContainer.style.width = '72px';
     outerContainer.style.transition = 'width 300ms ease';
     contentView.style.width = '72px';
-    setLayoutMetrics(icon, { offsetLeft: 10, offsetWidth: 32 });
-    setLayoutMetrics(text, { offsetLeft: 54, offsetWidth: 100 });
-    setLayoutMetrics(tag, { offsetLeft: 160, offsetWidth: 40 });
+    const naturalWidth = 232;
+    const rowLeft = direction === 'rtl' ? -100 : 0;
+    setLayoutMetrics(contentView, { offsetLeft: rowLeft, offsetWidth: naturalWidth });
+    const setChildMetrics = (child: HTMLElement, start: number, width: number) => {
+      setLayoutMetrics(child, {
+        offsetLeft: direction === 'rtl' ? rowLeft + naturalWidth - start - width : start,
+        offsetWidth: width,
+      });
+    };
+    setChildMetrics(icon, 30, 32);
+    setChildMetrics(text, 78, 100);
+    setChildMetrics(tag, 186, 40);
 
     const measured = measureButtonNaturalContentWidth({
       outerContainer,
@@ -146,10 +158,7 @@ describe('measureButtonNaturalContentWidth', () => {
       classNames,
     });
 
-    expect(measured).toBe(160 - 4 + 40 + 6);
-    expect(measured).toBeGreaterThan(
-      54 - 4 + 100 + 8,
-    );
+    expect(measured).toBe(naturalWidth - 4);
     expect(outerContainer.style.width).toBe('72px');
     expect(outerContainer.style.transition).toBe('width 300ms ease');
     expect(contentView.style.width).toBe('72px');

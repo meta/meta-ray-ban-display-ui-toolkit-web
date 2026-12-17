@@ -216,6 +216,10 @@
       "types": "./dist/mrbd/ui/VerticalMenuButton.d.ts",
       "import": "./dist/mrbd/ui/VerticalMenuButton.js"
     },
+    "./SingleSelectMenu": {
+      "types": "./dist/mrbd/ui/SingleSelectMenu.d.ts",
+      "import": "./dist/mrbd/ui/SingleSelectMenu.js"
+    },
     "./VolumeIndicator": {
       "types": "./dist/mrbd/ui/VolumeIndicator.d.ts",
       "import": "./dist/mrbd/ui/VolumeIndicator.js"

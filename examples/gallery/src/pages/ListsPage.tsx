@@ -25,6 +25,7 @@ export function ListsPage() {
         <ListItem title="VerticalList" subtitle="A bounded scrolling collection" icon={rectangleStackFilled} onClick={() => navigate('/lists/vertical-list')} />
         <ListItem title="SwipeToReveal" subtitle="Secondary row actions" icon={rectangleLayoutRightFilled} onClick={() => navigate('/lists/swipe-to-reveal')} />
         <ListItem title="VerticalMenu" subtitle="A compact command menu" icon={grid4PanelsFilled} onClick={() => navigate('/lists/vertical-menu')} />
+        <ListItem title="SingleSelectMenu" subtitle="Commit one choice from icon options" icon={grid4PanelsFilled} onClick={() => navigate('/lists/single-select-menu')} />
       </div>
     </GalleryPage>
   );

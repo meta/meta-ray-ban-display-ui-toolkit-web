@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { preserveFocusedInteractableDuringNavigation } from '../base/FocusCoordinator';
 
 export type BackNavigationHandler = () => boolean | void;
 
@@ -101,6 +102,8 @@ interface TransientBackNavigationOptions {
 
 interface TransientBackOwner {
   id: number;
+  getRequestGeneration: () => number;
+  getRetirementGeneration: () => number;
   getHandler: () => (() => boolean | void) | undefined;
   getFocusRoot: () => HTMLElement | null;
   handleKeyboardBack: boolean;
@@ -129,6 +132,50 @@ let cleanupPopStateTimeoutId: number | null = null;
 let transientPopStateListenerAttached = false;
 let transientKeyDownListenerAttached = false;
 const transientBackOwners: TransientBackOwner[] = [];
+let releaseTransientFocusRetention: (() => void) | null = null;
+let transientWindowActive = true;
+let transientPageActive = true;
+let transientFocusGeneration = 0;
+let activeEntryFocusGeneration = 0;
+let retiredSkipFocusGeneration = 0;
+
+function cancelTransientFocusRetention(): void {
+  releaseTransientFocusRetention?.();
+  releaseTransientFocusRetention = null;
+}
+
+function canRetainTransientFocus(generation: number): boolean {
+  return transientWindowActive && transientPageActive && generation === transientFocusGeneration;
+}
+
+function deactivateTransientWindow(event: Event): void {
+  if (event.target !== event.currentTarget) return;
+  transientWindowActive = false;
+  transientFocusGeneration += 1;
+  cancelTransientFocusRetention();
+  cancelCleanupFocusRestoration();
+}
+
+function deactivateTransientPage(): void {
+  transientPageActive = false;
+  transientFocusGeneration += 1;
+  cancelTransientFocusRetention();
+  cancelCleanupFocusRestoration();
+}
+
+function activateTransientWindow(event: Event): void {
+  if (event.target === event.currentTarget) transientWindowActive = true;
+}
+
+function activateTransientPage(): void {
+  transientPageActive = true;
+}
+
+function retainFocusDuringTransientHistory(generation: number): void {
+  if (!canRetainTransientFocus(generation)) return;
+  cancelTransientFocusRetention();
+  releaseTransientFocusRetention = preserveFocusedInteractableDuringNavigation();
+}
 
 function rememberMintedTransientBackEntry(entryId: string): void {
   mintedTransientBackEntryIds.add(entryId);
@@ -193,12 +240,12 @@ function getTopTransientBackOwner(
   );
 }
 
-function restoreCleanupFocus(focusTarget: HTMLElement): void {
-  if (!focusTarget.isConnected) {
+function restoreCleanupFocus(focusTarget: HTMLElement, generation: number): void {
+  if (!focusTarget.isConnected || !canRetainTransientFocus(generation)) {
     return;
   }
   window.requestAnimationFrame(() => {
-    if (!focusTarget.isConnected) {
+    if (!focusTarget.isConnected || !canRetainTransientFocus(generation)) {
       return;
     }
     const activeElement = document.activeElement;
@@ -229,7 +276,8 @@ function cancelCleanupFocusRestoration(): void {
   }
 }
 
-function waitToRestoreCleanupFocus(focusTarget: HTMLElement): void {
+function waitToRestoreCleanupFocus(focusTarget: HTMLElement, generation: number): void {
+  if (!canRetainTransientFocus(generation)) return;
   cancelCleanupFocusRestoration();
   const listener = () => {
     cleanupPopStateListener = null;
@@ -237,7 +285,7 @@ function waitToRestoreCleanupFocus(focusTarget: HTMLElement): void {
       window.clearTimeout(cleanupPopStateTimeoutId);
       cleanupPopStateTimeoutId = null;
     }
-    restoreCleanupFocus(focusTarget);
+    restoreCleanupFocus(focusTarget, generation);
   };
   cleanupPopStateListener = listener;
   window.addEventListener('popstate', listener, { once: true });
@@ -247,7 +295,7 @@ function waitToRestoreCleanupFocus(focusTarget: HTMLElement): void {
   );
 }
 
-function pushTransientBackEntry(): void {
+function pushTransientBackEntry(generation = transientFocusGeneration): void {
   if (transientBackOwners.length === 0 || rearmAfterRetiredEntrySkip) {
     return;
   }
@@ -256,6 +304,10 @@ function pushTransientBackEntry(): void {
       getTransientBackEntryId(window.history.state) ===
       activeTransientBackEntryId
     ) {
+      if (canRetainTransientFocus(generation)) {
+        activeEntryFocusGeneration = generation;
+        retainFocusDuringTransientHistory(generation);
+      }
       return;
     }
     activeTransientBackEntryId = null;
@@ -268,6 +320,7 @@ function pushTransientBackEntry(): void {
       ? { ...currentState }
       : {};
   nextState[TRANSIENT_BACK_STATE_KEY] = entryId;
+  retainFocusDuringTransientHistory(generation);
   History.prototype.pushState.call(
     window.history,
     nextState,
@@ -275,12 +328,13 @@ function pushTransientBackEntry(): void {
     window.location.href,
   );
   activeTransientBackEntryId = entryId;
+  activeEntryFocusGeneration = generation;
 }
 
-function reconcileTransientBackEntry(): void {
+function reconcileTransientBackEntry(generation: number): void {
   reconcileTimeoutId = null;
   if (transientBackOwners.length > 0) {
-    pushTransientBackEntry();
+    pushTransientBackEntry(generation);
     return;
   }
 
@@ -298,16 +352,17 @@ function reconcileTransientBackEntry(): void {
   const focusTarget = cleanupFocusTarget;
   cleanupFocusTarget = null;
   if (focusTarget != null) {
-    waitToRestoreCleanupFocus(focusTarget);
+    waitToRestoreCleanupFocus(focusTarget, generation);
   }
+  retainFocusDuringTransientHistory(generation);
   window.history.back();
 }
 
-function scheduleTransientBackReconciliation(): void {
+function scheduleTransientBackReconciliation(generation = activeEntryFocusGeneration): void {
   if (reconcileTimeoutId != null) {
     window.clearTimeout(reconcileTimeoutId);
   }
-  reconcileTimeoutId = window.setTimeout(reconcileTransientBackEntry, 0);
+  reconcileTimeoutId = window.setTimeout(() => reconcileTransientBackEntry(generation), 0);
 }
 
 function finishRetiredEntrySkip(): void {
@@ -316,7 +371,10 @@ function finishRetiredEntrySkip(): void {
     window.clearTimeout(retiredEntrySkipTimeoutId);
     retiredEntrySkipTimeoutId = null;
   }
-  scheduleTransientBackReconciliation();
+  const currentOwner = transientBackOwners.find(owner =>
+    canRetainTransientFocus(owner.getRequestGeneration()),
+  );
+  scheduleTransientBackReconciliation(currentOwner?.getRequestGeneration() ?? retiredSkipFocusGeneration);
 }
 
 function scheduleRetiredEntrySkipFallback(): void {
@@ -331,6 +389,13 @@ function scheduleRetiredEntrySkipFallback(): void {
 
 function handleTransientPopState(event: PopStateEvent): void {
   const destinationEntryId = getTransientBackEntryId(event.state);
+  if (
+    activeTransientBackEntryId != null &&
+    destinationEntryId !== activeTransientBackEntryId &&
+    getTransientBackEntryId(window.history.state) === activeTransientBackEntryId
+  ) {
+    return;
+  }
   // Only ignore a traversal onto the live entry while no owner is
   // registered (a retire-then-reconcile window). When an owner is live,
   // arriving onto the entry means foreign code pushed history above it
@@ -357,13 +422,16 @@ function handleTransientPopState(event: PopStateEvent): void {
       // cannot dismiss the new owner.
       activeTransientBackEntryId = null;
       rearmAfterRetiredEntrySkip = true;
+      retiredSkipFocusGeneration = activeEntryFocusGeneration;
       scheduleRetiredEntrySkipFallback();
     }
+    retainFocusDuringTransientHistory(activeEntryFocusGeneration);
     window.history.back();
     return;
   }
 
   if (rearmAfterRetiredEntrySkip) {
+    retainFocusDuringTransientHistory(retiredSkipFocusGeneration);
     finishRetiredEntrySkip();
     return;
   }
@@ -372,12 +440,17 @@ function handleTransientPopState(event: PopStateEvent): void {
     return;
   }
 
+  const owner = getTopTransientBackOwner();
+  const generation = owner?.getHandler() != null && canRetainTransientFocus(transientFocusGeneration)
+    ? transientFocusGeneration
+    : activeEntryFocusGeneration;
   activeTransientBackEntryId = null;
-  const handled = getTopTransientBackOwner()?.getHandler()?.();
+  retainFocusDuringTransientHistory(generation);
+  const handled = owner?.getHandler()?.();
   if (handled === false) {
-    pushTransientBackEntry();
+    pushTransientBackEntry(generation);
   } else {
-    scheduleTransientBackReconciliation();
+    scheduleTransientBackReconciliation(generation);
   }
 }
 
@@ -396,6 +469,10 @@ function handleTransientKeyDown(event: KeyboardEvent): void {
     return;
   }
 
+  if (canRetainTransientFocus(transientFocusGeneration)) {
+    activeEntryFocusGeneration = transientFocusGeneration;
+    retainFocusDuringTransientHistory(transientFocusGeneration);
+  }
   const handled = owner.getHandler()?.();
   if (handled !== false) {
     event.preventDefault();
@@ -406,6 +483,10 @@ function ensureTransientListeners(): void {
   if (!transientPopStateListenerAttached) {
     transientPopStateListenerAttached = true;
     window.addEventListener('popstate', handleTransientPopState);
+    window.addEventListener('blur', deactivateTransientWindow);
+    window.addEventListener('pagehide', deactivateTransientPage);
+    window.addEventListener('focus', activateTransientWindow);
+    window.addEventListener('pageshow', activateTransientPage);
   }
   if (!transientKeyDownListenerAttached) {
     transientKeyDownListenerAttached = true;
@@ -428,7 +509,7 @@ function registerTransientBackOwner(owner: TransientBackOwner): () => void {
     window.clearTimeout(reconcileTimeoutId);
     reconcileTimeoutId = null;
   }
-  pushTransientBackEntry();
+  pushTransientBackEntry(owner.getRequestGeneration());
 
   return () => {
     const ownerIndex = transientBackOwners.indexOf(owner);
@@ -443,7 +524,7 @@ function registerTransientBackOwner(owner: TransientBackOwner): () => void {
     ) {
       cleanupFocusTarget = owner.returnFocusTargetRef.current;
     }
-    scheduleTransientBackReconciliation();
+    scheduleTransientBackReconciliation(owner.getRetirementGeneration());
   };
 }
 
@@ -499,6 +580,18 @@ export function useTransientBackNavigation(
 ): void {
   const handlerRef = useRef(handler);
   const returnFocusTargetRef = useRef<HTMLElement | null>(null);
+  const ownershipRef = useRef<{ creation: number; retirement: number | null }>({ creation: -1, retirement: null });
+
+  useLayoutEffect(() => {
+    const ownership = {
+      creation: canRetainTransientFocus(transientFocusGeneration) ? transientFocusGeneration : -1,
+      retirement: null as number | null,
+    };
+    ownershipRef.current = ownership;
+    return () => {
+      ownership.retirement = canRetainTransientFocus(transientFocusGeneration) ? transientFocusGeneration : -1;
+    };
+  }, [focusRootRef, handleKeyboardBack, handler != null, priority, restoreFocus]);
 
   useLayoutEffect(() => {
     handlerRef.current = handler;
@@ -523,8 +616,11 @@ export function useTransientBackNavigation(
       returnFocusTargetRef.current = activeElement;
     }
 
+    const ownership = ownershipRef.current;
     return registerTransientBackOwner({
       id: ++nextTransientBackOwnerId,
+      getRequestGeneration: () => ownership.creation,
+      getRetirementGeneration: () => ownership.retirement ?? ownership.creation,
       getHandler: () => handlerRef.current,
       getFocusRoot: () => focusRootRef?.current ?? null,
       handleKeyboardBack,

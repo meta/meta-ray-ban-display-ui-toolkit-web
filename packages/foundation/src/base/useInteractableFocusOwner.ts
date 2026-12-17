@@ -55,7 +55,11 @@ export function useInteractableFocusOwner({
 }: UseInteractableFocusOwnerParams): void {
   useLayoutEffect(() => {
     const el = resolvedElement(forwardedRef, internalRef);
-    if (el == null || !isFocusable) {
+    if (el == null) {
+      return;
+    }
+    if (!isFocusable) {
+      clearFocusedOwner();
       return;
     }
 

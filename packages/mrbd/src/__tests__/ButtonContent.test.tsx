@@ -13,8 +13,10 @@ import { ButtonContent } from '../mrbd/ui/private/ButtonContent';
 import { IconTintColor } from '../mrbd/ui/IconTintColor';
 import { TrailingTag } from '../mrbd/ui/TrailingTag';
 import {
+  AVATAR_LEADING_MARGIN,
   BUTTON_MINIMUM_WIDTH,
-  ICON_IMAGEVIEW_LEADING_MARGIN_WITHOUT_TEXT,
+  ICON_LEADING_MARGIN_WITHOUT_TEXT,
+  ICON_LEADING_MARGIN_WITH_TEXT,
   LeadingAccessoryRenderMode,
 } from '../mrbd/ui/private/ButtonLayout';
 
@@ -22,7 +24,7 @@ const TEST_ICON_SRC = '/icons/test-icon.svg';
 
 const ref: RefObject<HTMLDivElement | null> = { current: null };
 
-function renderContent(overrides = {}) {
+function renderContent(overrides = {}, dir?: 'rtl') {
   return render(
     <ButtonContent
       contentViewRef={ref}
@@ -40,17 +42,55 @@ function renderContent(overrides = {}) {
       title="Reply"
       hasText
       shouldTruncate={false}
-      iconLeadingMargin={ICON_IMAGEVIEW_LEADING_MARGIN_WITHOUT_TEXT}
+      iconLeadingMargin={ICON_LEADING_MARGIN_WITHOUT_TEXT}
       iconCounterScale={1}
       iconActionScale={1}
       iconActionTransition="none"
       textOpacity={1}
       {...overrides}
     />,
+    dir == null ? undefined : { wrapper: ({ children }) => <div dir={dir}>{children}</div> },
   );
 }
 
 describe('ButtonContent', () => {
+  it.each([
+    LeadingAccessoryRenderMode.ICON,
+    LeadingAccessoryRenderMode.LOADER,
+  ])('keeps the collapsed %s inset on the leading edge in RTL', renderMode => {
+    const { container } = renderContent({
+      renderMode,
+      title: undefined,
+      hasText: false,
+    }, 'rtl');
+    const accessory = container.querySelector<HTMLElement>('[class*="iconContent"]')!;
+
+    expect(accessory.style.marginInlineStart).toBe(`${ICON_LEADING_MARGIN_WITHOUT_TEXT}px`);
+    expect(accessory.style.marginLeft).toBe('');
+  });
+
+  it.each([
+    LeadingAccessoryRenderMode.ICON,
+    LeadingAccessoryRenderMode.AVATAR,
+  ])('keeps %s, text and tag spacing on their logical edges in RTL', renderMode => {
+    const { container } = renderContent({
+      renderMode,
+      avatarSrc: 'avatar.png',
+      iconLeadingMargin: ICON_LEADING_MARGIN_WITH_TEXT,
+      trailingTag: TrailingTag.BETA,
+    }, 'rtl');
+    const accessory = container.querySelector<HTMLElement>('[class*="iconContent"], [class*="avatarContent"]')!;
+    const text = screen.getByText('Reply').parentElement!;
+    const tag = screen.getByText('Beta').closest<HTMLElement>('[class*="trailingTag"]')!;
+    const leadingMargin = renderMode === LeadingAccessoryRenderMode.ICON
+      ? ICON_LEADING_MARGIN_WITH_TEXT
+      : AVATAR_LEADING_MARGIN;
+
+    expect(accessory.style.marginInlineStart).toBe(`${leadingMargin}px`);
+    expect(text.style.marginInlineStart).toBe('16px');
+    expect(text.style.marginInlineEnd).toBe('16px');
+    expect(tag.style.marginInlineEnd).toBe('32px');
+  });
   it.each([false, true])('allocates text and localized tag width only when constrained: %s', shouldTruncate => {
     const { container } = renderContent({
       title: 'Try action',
@@ -76,7 +116,7 @@ describe('ButtonContent', () => {
   it('renders icon and text in the content viewport hierarchy', () => {
     const { container } = renderContent();
 
-    const icon = container.querySelector('[class*="iconImageView"] [style*="mask-image"]');
+    const icon = container.querySelector('[class*="iconGlyph"] [style*="mask-image"]');
     expect(icon).not.toBeNull();
     expect(icon?.getAttribute('style')).toContain(`url("${TEST_ICON_SRC}")`);
     expect(screen.getByText('Reply')).toBeInTheDocument();
@@ -175,7 +215,7 @@ describe('ButtonContent', () => {
       avatarAlt: 'Amy',
     });
 
-    expect(container.querySelector('[class*="iconImageView"] [style*="mask-image"]')).toBeNull();
+    expect(container.querySelector('[class*="iconGlyph"] [style*="mask-image"]')).toBeNull();
     expect(screen.getByLabelText('Amy')).toBeInTheDocument();
     expect(container.querySelector('[class*="avatarContent"]')).not.toBeNull();
   });

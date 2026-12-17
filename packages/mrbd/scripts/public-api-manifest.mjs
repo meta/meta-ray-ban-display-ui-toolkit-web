@@ -752,6 +752,21 @@ export const publicApiSections = [
         types: ['VerticalMenuButtonProps'],
       },
       {
+        source: 'mrbd/ui/SingleSelectMenu',
+        values: [
+          'SingleSelectMenu',
+          'SingleSelectMenuExpansionDirection',
+          'SingleSelectMenuPresentation',
+          'SINGLE_SELECT_MENU_MIN_OPTION_COUNT',
+          'SINGLE_SELECT_MENU_MAX_OPTION_COUNT',
+        ],
+        types: [
+          'SingleSelectMenuProps',
+          'SingleSelectMenuOption',
+          'SingleSelectMenuHandle',
+        ],
+      },
+      {
         source: 'mrbd/ui/SubNavigation',
         values: ['SubNavigation'],
         types: [
@@ -993,6 +1008,7 @@ export const packageSubpathExports = [
   { subpath: 'TooltipContainer', source: 'mrbd/ui/TooltipContainer' },
   { subpath: 'VerticalMenu', source: 'mrbd/ui/VerticalMenu' },
   { subpath: 'VerticalMenuButton', source: 'mrbd/ui/VerticalMenuButton' },
+  { subpath: 'SingleSelectMenu', source: 'mrbd/ui/SingleSelectMenu' },
   { subpath: 'Vignette', source: '@wearables-ui-toolkit/foundation' },
   { subpath: 'VolumeIndicator', source: 'mrbd/ui/VolumeIndicator' },
   { subpath: 'ZoomIndicator', source: 'mrbd/ui/ZoomIndicator' },

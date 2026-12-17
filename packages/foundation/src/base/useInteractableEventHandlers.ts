@@ -328,14 +328,6 @@ export function useInteractableEventHandlers({
         return;
       }
 
-      const currentState = interactionStateRef.current;
-      if (currentState.isDisabled) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-        }
-        return;
-      }
-
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         activeKeyboardPressKeyRef.current = event.key;
@@ -388,6 +380,8 @@ export function useInteractableEventHandlers({
       if (currentState.isDisabled) {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault();
+          activeKeyboardPressKeyRef.current = null;
+          releasePressed();
           showDisabledClickTooltip();
         }
         return;

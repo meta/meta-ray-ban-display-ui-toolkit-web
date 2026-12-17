@@ -120,26 +120,27 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
       material: materialProp,
       shapeProvider = DEFAULT_BUTTON_SHAPE_PROVIDER,
       disabled = false,
+      role = 'button',
       onClick,
       style = EMPTY_BUTTON_STYLE,
       className = '',
       contentClassName = '',
       contentStyle = EMPTY_BUTTON_CONTENT_STYLE,
       contentRef: callerContentRef,
+      customScaleX = 1,
+      customScaleY = 1,
       ...containerProps
     },
     ref
   ) {
     const prefersReducedMotion = usePrefersReducedMotion();
     const hasAvatar = avatarSrc != null || avatarPrimaryContent != null;
-    const [state, setState] = useState<State>(State.DEFAULT);
+    const [state, setState] = useState<State>(() => containerProps.interactionStateOverride?.state ?? State.DEFAULT);
+    const stateForMeasurementRef = useRef(state);
+    stateForMeasurementRef.current = state;
     const [animatedValues, setAnimatedValuesState] = useState<ButtonAnimationValues>(() => {
-      // First paint has no DOM measurement yet. Seed from props so a button that
-      // rests expanded (alwaysShowText or text-only) paints at full text opacity /
-      // scale / icon margin on the first frame instead of animate-expanding from
-      // an unmeasured state. width stays BUTTON_MINIMUM_WIDTH (no measurement) but
-      // remains numeric; containerWidth below drives the expanded first-paint box
-      // until the mount measurement lands.
+      // Explicit interaction state and sizing seed the first paint before
+      // measurement; the first measurement retains that state.
       const initialRenderMode = showLoader
         ? LeadingAccessoryRenderMode.LOADER
         : hasAvatar
@@ -149,6 +150,9 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
             : LeadingAccessoryRenderMode.NONE;
       return getButtonInitialAnimationValues({
         measuredContentWidth: 0,
+        state,
+        customWidth: width,
+        enforceMaxWidth,
         renderMode: initialRenderMode,
         hasText: Boolean(title || subtitle),
         alwaysShowText,
@@ -309,6 +313,9 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
           setAnimatedValues(
             getButtonInitialAnimationValues({
               measuredContentWidth: w,
+              state: stateForMeasurementRef.current,
+              customWidth: width,
+              enforceMaxWidth,
               renderMode,
               hasText,
               alwaysShowText,
@@ -322,6 +329,8 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
       hasText,
       effectiveIcon,
       measureAndCommitNaturalContentWidth,
+      width,
+      enforceMaxWidth,
       renderMode,
       setAnimatedValues,
       subtitle,
@@ -780,7 +789,7 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
      */
     const containerStyle: ContainerRootStyle = useMemo(
       () => ({
-        transform: `scale(${animatedValues.scale})`,
+        transform: `scale(${animatedValues.scale * customScaleX}, ${animatedValues.scale * customScaleY})`,
         transition: 'none',
         // Floor/cap the outer box ONLY when width is not caller-provided (the same
         // condition that can produce the pre-measure `max-content` containerWidth):
@@ -803,6 +812,8 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
       [
         animatedValues.scale,
         animatedValues.width,
+        customScaleX,
+        customScaleY,
         enforceMaxWidth,
         renderMode,
         style,
@@ -857,6 +868,8 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
         {...containerProps}
         className={buttonClassName}
         style={containerStyle}
+        customScaleX={customScaleX}
+        customScaleY={customScaleY}
         material={material}
         shapeProvider={shapeProvider}
         disabled={disabled}
@@ -870,7 +883,7 @@ export const Button = memo(forwardRef<ButtonHandle, ButtonProps>(
         contentRef={setContentViewContainerRef}
         contentClassName={surfaceClassName}
         contentStyle={surfaceStyle}
-        role="button"
+        role={role}
         data-uit-button-group-item-height={BUTTON_HEIGHT}
       >
         <ButtonContent

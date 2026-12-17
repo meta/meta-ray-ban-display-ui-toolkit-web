@@ -1,6 +1,6 @@
 ---
 name: uit-lists-menus-web
-description: Build or review UI Toolkit for Meta Ray-Ban Display ListItem, VerticalList, ScrollView list layouts, SwipeToReveal rows, Divider, VerticalMenu, VerticalMenuButton, ContextMenu, and menu items. Use for navigation/settings rows, timestamps, avatars, status/accessories, row controls, list spacing/insets, boundary scrolling, reveal actions, anchored menus, dismissal, or focus restoration.
+description: Build or review UI Toolkit for Meta Ray-Ban Display ListItem, VerticalList, ScrollView list layouts, SwipeToReveal rows, Divider, VerticalMenu, VerticalMenuButton, ContextMenu, SingleSelectMenu, and menu items. Use for navigation/settings rows, timestamps, avatars, status/accessories, row controls, list spacing/insets, boundary scrolling, reveal actions, anchored menus, dismissal, or focus restoration.
 ---
 
 # UI Toolkit for Meta Ray-Ban Display lists and menus

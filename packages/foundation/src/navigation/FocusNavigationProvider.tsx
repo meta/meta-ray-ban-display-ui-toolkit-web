@@ -117,6 +117,8 @@ export interface FocusNavigationProviderProps {
 interface FocusSearchFromOriginDetail {
   origin?: Element | null;
   originRect?: FocusSearchOriginRect | null;
+  /** Subtree that must not receive focus during an origin-based handoff. */
+  excludeRoot?: Element | null;
   direction?: Direction;
   handled?: boolean;
 }
@@ -782,13 +784,14 @@ export function FocusNavigationProvider({
       origin: Element | null,
       direction: Direction,
       originRect?: FocusSearchOriginRect | null,
+      excludeRoot?: Element | null,
     ): boolean => {
       const container = getContainer();
       if (!container) {
         return false;
       }
 
-      const focusables = getFocusableElements();
+      const focusables = getFocusableElements().filter(element => !excludeRoot?.contains(element));
       if (focusables.length === 0) {
         return false;
       }
@@ -1012,7 +1015,10 @@ export function FocusNavigationProvider({
       }
 
       const origin = detail.origin instanceof Element ? detail.origin : null;
-      if (focusFromOrigin(origin, detail.direction, detail.originRect)) {
+      const owningRoot = getOwningFocusNavigationRoot(origin);
+      if (owningRoot != null && owningRoot !== getContainer()) return;
+      const excludeRoot = detail.excludeRoot instanceof Element ? detail.excludeRoot : null;
+      if (focusFromOrigin(origin, detail.direction, detail.originRect, excludeRoot)) {
         detail.handled = true;
         event.preventDefault();
       }
@@ -1021,7 +1027,7 @@ export function FocusNavigationProvider({
     document.addEventListener(FOCUS_SEARCH_FROM_ORIGIN_EVENT, handleFocusSearchFromOrigin);
     return () =>
       document.removeEventListener(FOCUS_SEARCH_FROM_ORIGIN_EVENT, handleFocusSearchFromOrigin);
-  }, [enabled, focusFromOrigin]);
+  }, [enabled, focusFromOrigin, getContainer]);
 
   const contextValue = useMemo<FocusNavigationContextValue>(
     () => ({

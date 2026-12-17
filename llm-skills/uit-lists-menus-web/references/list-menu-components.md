@@ -200,6 +200,30 @@ On item activation:
 4. restore trigger focus before paint;
 5. navigate only after dismissal if the command changes routes.
 
+## SingleSelectMenu
+
+Use `SingleSelectMenu` for one committed choice among two to five icon options.
+Provide each option with an `icon` and a non-blank accessible `label`. This
+label is not rendered, so use recognizable icons. Use `VerticalMenu` for
+commands or radio `ListItem`s when choices need visible text.
+
+Pair `selectedIndex` with `onSelectionChange` when other UI depends on the
+choice. Otherwise omit `selectedIndex`; `defaultSelectedIndex` defaults to
+`0`. Use an integer index into the options or `-1` for an unset control that
+cannot open. Update controlled options and selection together if an option
+moves or its index becomes invalid. Replacing options closes the menu and
+clamps an uncontrolled index to the new list. An option marked `disabled`
+still takes focus and shows press feedback, but activating it neither changes
+the selection nor closes the menu. Set `showSelectionDot={false}` to hide the
+selection dot.
+
+The menu owns its trigger, focus, and Back handling. Render it directly,
+without a `tooltipContent` wrapper. To open it programmatically, use a ref
+typed as `SingleSelectMenuHandle` and check the boolean returned by `show()`.
+Call `dismiss(false)` to close without animation. See the
+[component guide](https://wearables.developer.meta.com/docs/develop/webapps/design/components/mrbd/single-select-menu/)
+for placement, keyboard behavior, and selection details.
+
 ## Divider
 
 Divider is structural only where a design pattern calls for horizontal/vertical separation. Ordinary adjacent ListItems do not use it. Button action sections use ButtonDivider instead.

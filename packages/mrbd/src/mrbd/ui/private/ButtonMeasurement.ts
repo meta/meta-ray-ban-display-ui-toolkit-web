@@ -7,7 +7,7 @@
  */
 
 import {
-  ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT,
+  ICON_LEADING_MARGIN_WITH_TEXT,
   LeadingAccessoryRenderMode,
 } from './ButtonLayout';
 
@@ -27,20 +27,21 @@ export interface MeasureButtonNaturalContentWidthParams {
 
 function getChildMarginBoxWidth(
   childElement: HTMLElement,
+  inlineStart: number,
+  rtl: boolean,
   expandedIconOffsetCorrection: number,
   classNames: ButtonMeasurementClassNames,
 ): number {
-  const childStyle = window.getComputedStyle(childElement);
-  const marginRight = Number.parseFloat(childStyle.marginRight) || 0;
-  const offsetLeft = childElement.classList.contains(classNames.iconContent)
-    ? childElement.offsetLeft
-    : childElement.offsetLeft - expandedIconOffsetCorrection;
+  const marginInlineEnd =
+    Number.parseFloat(window.getComputedStyle(childElement).marginInlineEnd) || 0;
+  const inlineEnd = rtl
+    ? inlineStart - childElement.offsetLeft
+    : childElement.offsetLeft + childElement.offsetWidth - inlineStart;
+  const correction = childElement.classList.contains(classNames.iconContent)
+    ? 0
+    : expandedIconOffsetCorrection;
 
-  return (
-    offsetLeft +
-    childElement.offsetWidth +
-    marginRight
-  );
+  return inlineEnd + marginInlineEnd - correction;
 }
 
 export function measureButtonNaturalContentWidth({
@@ -89,12 +90,14 @@ export function measureButtonNaturalContentWidth({
         )
       : null;
     const iconLeadingMargin = iconElement != null
-      ? Number.parseFloat(window.getComputedStyle(iconElement).marginLeft) || 0
+      ? Number.parseFloat(window.getComputedStyle(iconElement).marginInlineStart) || 0
       : 0;
     const expandedIconOffsetCorrection = usesIconLayout && hasText
-      ? Math.max(0, iconLeadingMargin - ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT)
+      ? Math.max(0, iconLeadingMargin - ICON_LEADING_MARGIN_WITH_TEXT)
       : 0;
 
+    const rtl = window.getComputedStyle(contentView).direction === 'rtl';
+    const inlineStart = contentView.offsetLeft + (rtl ? contentView.offsetWidth : 0);
     const childMarginBoxWidth = Array.from(contentView.children).reduce(
       (maxWidth, child) => {
         if (!(child instanceof HTMLElement)) {
@@ -102,7 +105,13 @@ export function measureButtonNaturalContentWidth({
         }
         return Math.max(
           maxWidth,
-          getChildMarginBoxWidth(child, expandedIconOffsetCorrection, classNames),
+          getChildMarginBoxWidth(
+            child,
+            inlineStart,
+            rtl,
+            expandedIconOffsetCorrection,
+            classNames,
+          ),
         );
       },
       0,

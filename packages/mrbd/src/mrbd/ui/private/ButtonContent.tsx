@@ -130,14 +130,19 @@ export const ButtonContent = memo(function ButtonContent({
   iconActionTransition,
   textOpacity,
 }: ButtonContentProps) {
+  const isVectorIcon = icon != null && typeof icon !== 'string' && 'paths' in icon;
+  const iconSource = !applyIconTinting && icon != null && !isVectorIcon
+    ? { uri: typeof icon === 'string' ? icon : icon.uri, tinted: false }
+    : icon;
+
   const iconStyle: CSSProperties = useMemo(
     () => ({
-      marginLeft: iconLeadingMargin,
+      marginInlineStart: iconLeadingMargin,
       transform: `translateY(${ICON_VERTICAL_OFFSET}px) scale(${iconCounterScale * iconActionScale})`,
       transition: iconActionTransition,
       color: applyIconTinting
         ? getIconTintCSSVariable(iconTintColor ?? IconTintColor.PRIMARY)
-        : undefined,
+        : isVectorIcon ? 'white' : undefined,
       mixBlendMode: applyIconTinting
         ? getIconTintBlendMode(iconTintColor ?? IconTintColor.PRIMARY)
         : undefined,
@@ -149,11 +154,12 @@ export const ButtonContent = memo(function ButtonContent({
       iconCounterScale,
       iconLeadingMargin,
       iconTintColor,
+      isVectorIcon,
     ],
   );
   const loaderStyle: CSSProperties = useMemo(
     () => ({
-      marginLeft: iconLeadingMargin,
+      marginInlineStart: iconLeadingMargin,
       transform: `translateY(${ICON_VERTICAL_OFFSET}px) scale(${iconCounterScale})`,
       transition: 'none',
     }),
@@ -171,7 +177,7 @@ export const ButtonContent = memo(function ButtonContent({
 
   const avatarStyle: CSSProperties = useMemo(
     () => ({
-      marginLeft: AVATAR_LEADING_MARGIN,
+      marginInlineStart: AVATAR_LEADING_MARGIN,
       transform: `scale(${iconCounterScale})`,
       transformOrigin: 'center',
       transition: 'none',
@@ -191,8 +197,8 @@ export const ButtonContent = memo(function ButtonContent({
 
   const textContentStyle: CSSProperties = useMemo(
     () => ({
-      marginLeft: textLeadingMargin,
-      marginRight: shouldRenderTrailingTag ? TEXT_TRAILING_MARGIN_WITH_TAG : TEXT_TRAILING_MARGIN,
+      marginInlineStart: textLeadingMargin,
+      marginInlineEnd: shouldRenderTrailingTag ? TEXT_TRAILING_MARGIN_WITH_TAG : TEXT_TRAILING_MARGIN,
       paddingTop: TEXT_CONTENT_VERTICAL_PADDING,
       paddingBottom: TEXT_CONTENT_VERTICAL_PADDING,
       flexShrink: shouldTruncate ? 1 : 0,
@@ -213,7 +219,7 @@ export const ButtonContent = memo(function ButtonContent({
   );
   const trailingTagStyle: ContainerRootStyle = useMemo(
     () => ({
-      marginRight: TAG_TRAILING_MARGIN,
+      marginInlineEnd: TAG_TRAILING_MARGIN,
       opacity: textOpacity,
       transition: 'none',
       flexShrink: shouldTruncate ? 1 : 0,
@@ -227,8 +233,8 @@ export const ButtonContent = memo(function ButtonContent({
         {renderMode === LeadingAccessoryRenderMode.ICON && (
           <div className={styles.iconContent} style={iconStyle}>
             <div className={styles.iconRotationContent} style={iconRotationStyle}>
-              <div className={styles.iconImageView}>
-                {icon != null && <IconImage source={icon} />}
+              <div className={styles.iconGlyph}>
+                {iconSource != null && <IconImage source={iconSource} />}
               </div>
               <div
                 className={styles.iconIndicator}
@@ -241,7 +247,7 @@ export const ButtonContent = memo(function ButtonContent({
         {renderMode === LeadingAccessoryRenderMode.LOADER && (
           <div className={styles.iconContent} style={loaderStyle}>
             <div className={styles.iconRotationContent}>
-              <div className={styles.iconImageView}>
+              <div className={styles.iconGlyph}>
                 <IndeterminateLoader
                   isAnimating={loaderIsAnimating}
                   size={IndeterminateLoaderSize.SMALL}

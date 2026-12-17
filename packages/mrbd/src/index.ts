@@ -490,6 +490,18 @@ export type {
 } from './mrbd/ui/VerticalMenu';
 export { VerticalMenuButton } from './mrbd/ui/VerticalMenuButton';
 export type { VerticalMenuButtonProps } from './mrbd/ui/VerticalMenuButton';
+export {
+  SingleSelectMenu,
+  SingleSelectMenuExpansionDirection,
+  SingleSelectMenuPresentation,
+  SINGLE_SELECT_MENU_MIN_OPTION_COUNT,
+  SINGLE_SELECT_MENU_MAX_OPTION_COUNT,
+} from './mrbd/ui/SingleSelectMenu';
+export type {
+  SingleSelectMenuProps,
+  SingleSelectMenuOption,
+  SingleSelectMenuHandle,
+} from './mrbd/ui/SingleSelectMenu';
 export { SubNavigation } from './mrbd/ui/SubNavigation';
 export type {
   SubNavigationProps,

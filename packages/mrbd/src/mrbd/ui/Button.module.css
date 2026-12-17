@@ -59,7 +59,7 @@
   justify-content: center;
 }
 
-.iconImageView {
+.iconGlyph {
   width: var(--uit-button-icon-size);
   height: var(--uit-button-icon-size);
   display: flex;
@@ -67,8 +67,8 @@
   justify-content: center;
 }
 
-.iconImageView svg,
-.iconImageView img {
+.iconGlyph svg,
+.iconGlyph img {
   width: 100%;
   height: 100%;
 }

@@ -26,8 +26,8 @@ export const BUTTON_TEXT_WITH_ICON_MAX_WIDTH = 344;
 export const BUTTON_TEXT_WITH_AVATAR_MAX_WIDTH = 320;
 
 export const AVATAR_LEADING_MARGIN = 8;
-export const ICON_IMAGEVIEW_LEADING_MARGIN_WITHOUT_TEXT = 28;
-export const ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT = 26;
+export const ICON_LEADING_MARGIN_WITHOUT_TEXT = 28;
+export const ICON_LEADING_MARGIN_WITH_TEXT = 26;
 export const TEXT_LEADING_MARGIN_WITHOUT_ICON_AVATAR = 32;
 export const TEXT_LEADING_MARGIN_WITH_ICON_AVATAR = 16;
 export const TEXT_TRAILING_MARGIN = 32;
@@ -102,12 +102,12 @@ export function getButtonIconLeadingMargin(
       renderMode === LeadingAccessoryRenderMode.LOADER) &&
     !hasText
   ) {
-    return ICON_IMAGEVIEW_LEADING_MARGIN_WITHOUT_TEXT;
+    return ICON_LEADING_MARGIN_WITHOUT_TEXT;
   }
   if (expanded || alwaysShowText) {
-    return ICON_IMAGEVIEW_LEADING_MARGIN_WITH_TEXT;
+    return ICON_LEADING_MARGIN_WITH_TEXT;
   }
-  return ICON_IMAGEVIEW_LEADING_MARGIN_WITHOUT_TEXT;
+  return ICON_LEADING_MARGIN_WITHOUT_TEXT;
 }
 
 export function getButtonContentScale(

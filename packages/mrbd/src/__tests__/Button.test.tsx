@@ -1480,16 +1480,42 @@ describe('Button icon tinting', () => {
     expect(style).toContain('color: var(--uit-color-persistent-negative)');
   });
 
-  it('does not apply tint when applyIconTinting is false', () => {
+  it.each([
+    ['a URL string', TEST_ICON_SRC],
+    ['a URI object', { uri: TEST_ICON_SRC }],
+    ['a URI object that requests a mask', { uri: TEST_ICON_SRC, tinted: true }],
+  ] as const)('renders %s as an image when tinting is disabled', (_label, icon) => {
     const { container } = render(
-      <Button icon={{ uri: TEST_ICON_SRC }} title="Test" applyIconTinting={false} />
+      <Button icon={icon} aria-label="Test" applyIconTinting={false} iconTintColor={IconTintColor.SECONDARY} />,
     );
-    const iconContent = container.querySelector('[class*="iconContent"]');
-    if (iconContent) {
-      const style = iconContent.getAttribute('style') ?? '';
-      // color should not be set (or undefined)
-      expect(style).not.toContain('var(--');
-    }
+    const iconContent = container.querySelector<HTMLElement>('[class*="iconContent"]');
+    expect(iconContent?.querySelector('img')).toHaveAttribute('src', TEST_ICON_SRC);
+    expect(iconContent?.querySelector('[style*="mask-image"]')).toBeNull();
+    expect(iconContent?.style.color).toBe('');
+    expect(iconContent?.style.mixBlendMode).toBe('');
+  });
+
+  it('preserves vector path paints and gives unpainted paths a white default without tinting', () => {
+    const icon = {
+      viewBox: '0 0 24 24',
+      paths: [
+        { d: 'M0 0h8v8H0z', fill: 'red' },
+        { d: 'M8 8h8v8H8z', fill: 'none', stroke: 'blue' },
+        { d: 'M16 16h8v8h-8z' },
+      ],
+    };
+    const { container } = render(
+      <Button icon={icon} aria-label="Test" applyIconTinting={false} />,
+    );
+    const svg = container.querySelector('[class*="iconGlyph"] svg');
+    const paths = svg?.querySelectorAll('path');
+    expect(paths).toHaveLength(3);
+    expect(paths?.[0]).toHaveAttribute('fill', 'red');
+    expect(paths?.[1]).toHaveAttribute('fill', 'none');
+    expect(paths?.[1]).toHaveAttribute('stroke', 'blue');
+    expect(paths?.[2]).not.toHaveAttribute('fill');
+    expect(svg).toHaveAttribute('fill', 'currentColor');
+    expect(getComputedStyle(svg!).color).toBe('rgb(255, 255, 255)');
   });
 });
 
